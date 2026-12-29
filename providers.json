@@ -1,0 +1,129 @@
+{
+  "schemaVersion": 1,
+  "version": 2026122901,
+  "updatedAt": "2026-12-29T20:00:00Z",
+  "defaultTimeoutMs": 8000,
+  "providers": [
+    {
+      "id": "node_hls_regex",
+      "name": "Sunucu 1 (HLS)",
+      "enabled": true,
+      "priority": 1,
+      "supportedTypes": ["MOVIE", "TV"],
+      "timeoutMs": 8000,
+      "verifyStream": true,
+      "movieUrlTemplate": "https://media-node-1.example.com/embed/movie/{imdb_id}",
+      "tvUrlTemplate": "https://media-node-1.example.com/embed/tv/{tmdb_id}/{season}/{episode}",
+      "requestHeaders": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8,en;q=0.7",
+        "Referer": "https://media-node-1.example.com/"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Referer": "{origin}/",
+        "Origin": "{origin}"
+      },
+      "extraction": {
+        "mode": "REGEX_HTML",
+        "streamTypeHint": "HLS",
+        "qualityLabel": "1080p",
+        "steps": [
+          {
+            "name": "extract_iframe_url",
+            "mode": "REGEX_HTML",
+            "pattern": "<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']",
+            "captureGroup": 1,
+            "isUrlFollowStep": true,
+            "optional": true,
+            "extraHeaders": {
+              "Referer": "{page_url}"
+            }
+          },
+          {
+            "name": "extract_m3u8_stream",
+            "mode": "REGEX_HTML",
+            "pattern": "(https?://[^\"'\\s<>]+\\.m3u8[^\"'\\s<>]*)",
+            "captureGroup": 1,
+            "isUrlFollowStep": false,
+            "optional": false
+          }
+        ],
+        "subtitleRule": {
+          "pattern": "[\"']url[\"']\\s*:\\s*[\"'](https?://[^\"']+\\.(?:vtt|srt))[\"']",
+          "urlGroup": 1,
+          "defaultLanguage": "tr",
+          "defaultLabel": "Türkçe"
+        }
+      }
+    },
+    {
+      "id": "node_json_api",
+      "name": "Sunucu 2 (JSON API)",
+      "enabled": true,
+      "priority": 2,
+      "supportedTypes": ["MOVIE", "TV"],
+      "timeoutMs": 7000,
+      "verifyStream": true,
+      "movieUrlTemplate": "https://media-node-2.example.com/api/v1/sources/movie?imdb={imdb_id}&tmdb={tmdb_id}",
+      "tvUrlTemplate": "https://media-node-2.example.com/api/v1/sources/tv?tmdb={tmdb_id}&s={season_padded}&e={episode_padded}",
+      "requestHeaders": {
+        "User-Agent": "StreamTV/1.0 (Android TV)",
+        "Accept": "application/json",
+        "Referer": "https://media-node-2.example.com/"
+      },
+      "playbackHeaders": {
+        "User-Agent": "StreamTV/1.0 (Android TV)",
+        "Referer": "https://media-node-2.example.com/"
+      },
+      "extraction": {
+        "mode": "JSON_FIELD",
+        "streamTypeHint": "AUTO",
+        "qualityLabel": "Otomatik",
+        "steps": [
+          {
+            "name": "read_primary_source",
+            "mode": "JSON_FIELD",
+            "jsonPath": "data.sources[0].file",
+            "isUrlFollowStep": false,
+            "optional": false
+          }
+        ],
+        "subtitleRule": {
+          "jsonPath": "data.subtitles[0].file",
+          "languageJsonPath": "data.subtitles[0].lang",
+          "labelJsonPath": "data.subtitles[0].label",
+          "defaultLanguage": "tr",
+          "defaultLabel": "Türkçe"
+        }
+      }
+    },
+    {
+      "id": "personal_lan_direct",
+      "name": "Sunucu 3 (Kişisel MP4)",
+      "enabled": true,
+      "priority": 3,
+      "supportedTypes": ["MOVIE", "TV"],
+      "timeoutMs": 5000,
+      "verifyStream": true,
+      "movieUrlTemplate": "https://media-node-3.example.com/library/movies/{imdb_id}/master.mp4",
+      "tvUrlTemplate": "https://media-node-3.example.com/library/tv/{tmdb_id}/S{season_padded}E{episode_padded}.mp4",
+      "requestHeaders": {
+        "User-Agent": "StreamTV/1.0 (Android TV)",
+        "Referer": "https://media-node-3.example.com/"
+      },
+      "playbackHeaders": {
+        "User-Agent": "StreamTV/1.0 (Android TV)",
+        "Referer": "https://media-node-3.example.com/",
+        "Authorization": "Bearer REPLACE_WITH_OPTIONAL_TOKEN"
+      },
+      "extraction": {
+        "mode": "DIRECT_URL",
+        "streamTypeHint": "MP4",
+        "qualityLabel": "Direct",
+        "steps": []
+      }
+    }
+  ]
+}
