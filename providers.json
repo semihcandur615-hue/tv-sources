@@ -352,3 +352,200 @@
     }
   ]
 }
+{
+  "schemaVersion": 2,
+  "version": 2026123002,
+  "updatedAt": "2026-12-30T00:00:00Z",
+  "defaultTimeoutMs": 8000,
+  "providers": [
+    {
+      "id": "site_hdfilmcehennemi",
+      "name": "HD Film Cehennemi",
+      "enabled": false,
+      "priority": 1,
+      "supportedTypes": [
+        "MOVIE",
+        "TV"
+      ],
+      "timeoutMs": 8000,
+      "verifyStream": false,
+      "movieUrlTemplate": "https://hdfilmcehennemi.is/",
+      "tvUrlTemplate": "https://hdfilmcehennemi.is/",
+      "requestHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)",
+        "Accept": "text/html,application/xhtml+xml"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
+      },
+      "extraction": {
+        "mode": "REGEX_HTML",
+        "streamTypeHint": "AUTO",
+        "qualityLabel": "Metadata only - yapılandırma gerekli",
+        "steps": []
+      }
+    },
+    {
+      "id": "site_fullhdfilmizle",
+      "name": "Full HD Film İzle",
+      "enabled": false,
+      "priority": 2,
+      "supportedTypes": [
+        "MOVIE",
+        "TV"
+      ],
+      "timeoutMs": 8000,
+      "verifyStream": false,
+      "movieUrlTemplate": "https://fullhdfilmizle.now/",
+      "tvUrlTemplate": "https://fullhdfilmizle.now/",
+      "requestHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)",
+        "Accept": "text/html,application/xhtml+xml"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
+      },
+      "extraction": {
+        "mode": "REGEX_HTML",
+        "streamTypeHint": "AUTO",
+        "qualityLabel": "Metadata only - yapılandırma gerekli",
+        "steps": []
+      }
+    },
+    {
+      "id": "site_filmmakinesi",
+      "name": "Film Makinesi",
+      "enabled": false,
+      "priority": 3,
+      "supportedTypes": [
+        "MOVIE",
+        "TV"
+      ],
+      "timeoutMs": 8000,
+      "verifyStream": false,
+      "movieUrlTemplate": "https://filmmakinesi.to/",
+      "tvUrlTemplate": "https://filmmakinesi.to/",
+      "requestHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)",
+        "Accept": "text/html,application/xhtml+xml"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
+      },
+      "extraction": {
+        "mode": "REGEX_HTML",
+        "streamTypeHint": "AUTO",
+        "qualityLabel": "Metadata only - yapılandırma gerekli",
+        "steps": []
+      }
+    },
+    {
+      "id": "site_dizipal",
+      "name": "DiziPal",
+      "enabled": false,
+      "priority": 4,
+      "supportedTypes": [
+        "MOVIE",
+        "TV"
+      ],
+      "timeoutMs": 8000,
+      "verifyStream": false,
+      "movieUrlTemplate": "https://dizipal2339.com/",
+      "tvUrlTemplate": "https://dizipal2339.com/",
+      "requestHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)",
+        "Accept": "text/html,application/xhtml+xml"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
+      },
+      "extraction": {
+        "mode": "REGEX_HTML",
+        "streamTypeHint": "AUTO",
+        "qualityLabel": "Metadata only - yapılandırma gerekli",
+        "steps": []
+      }
+    },
+    {
+      "id": "site_yabancidizi",
+      "name": "Yabancı Dizi",
+      "enabled": false,
+      "priority": 5,
+      "supportedTypes": [
+        "MOVIE",
+        "TV"
+      ],
+      "timeoutMs": 8000,
+      "verifyStream": false,
+      "movieUrlTemplate": "https://yabancidizi.news/",
+      "tvUrlTemplate": "https://yabancidizi.news/",
+      "requestHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)",
+        "Accept": "text/html,application/xhtml+xml"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
+      },
+      "extraction": {
+        "mode": "REGEX_HTML",
+        "streamTypeHint": "AUTO",
+        "qualityLabel": "Metadata only - yapılandırma gerekli",
+        "steps": []
+      }
+    },
+    {
+      "id": "site_setfilmizle",
+      "name": "Set Film İzle",
+      "enabled": false,
+      "priority": 6,
+      "supportedTypes": [
+        "MOVIE",
+        "TV"
+      ],
+      "timeoutMs": 8000,
+      "verifyStream": false,
+      "movieUrlTemplate": "https://setfilmizle.ltd/",
+      "tvUrlTemplate": "https://setfilmizle.ltd/",
+      "requestHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)",
+        "Accept": "text/html,application/xhtml+xml"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
+      },
+      "extraction": {
+        "mode": "REGEX_HTML",
+        "streamTypeHint": "AUTO",
+        "qualityLabel": "Metadata only - yapılandırma gerekli",
+        "steps": []
+      }
+    },
+    {
+      "id": "site_dizibox",
+      "name": "DiziBox",
+      "enabled": false,
+      "priority": 7,
+      "supportedTypes": [
+        "MOVIE",
+        "TV"
+      ],
+      "timeoutMs": 8000,
+      "verifyStream": false,
+      "movieUrlTemplate": "https://dizibox.live/",
+      "tvUrlTemplate": "https://dizibox.live/",
+      "requestHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)",
+        "Accept": "text/html,application/xhtml+xml"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
+      },
+      "extraction": {
+        "mode": "REGEX_HTML",
+        "streamTypeHint": "AUTO",
+        "qualityLabel": "Metadata only - yapılandırma gerekli",
+        "steps": []
+      }
+    }
+  ]
+}
