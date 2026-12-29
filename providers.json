@@ -1,14 +1,107 @@
 {
   "schemaVersion": 2,
-  "version": 2026123001,
-  "updatedAt": "2026-12-30T00:00:00Z",
+  "version": 2,
+  "updatedAt": "2026-12-30T00:30:00Z",
   "defaultTimeoutMs": 8000,
   "providers": [
     {
-      "id": "stremio_addon_01",
-      "name": "Stremio Şablon 1 (Genel)",
+      "id": "archive_org_public_domain",
+      "name": "Archive.org (Kamu Malı)",
       "enabled": true,
       "priority": 1,
+      "supportedTypes": ["MOVIE", "TV"],
+      "timeoutMs": 9000,
+      "verifyStream": false,
+      "searchUrlTemplate": "https://archive.org/advancedsearch.php?q=title:({query})+AND+mediatype:(movies)&fl[]=identifier&rows=1&output=json",
+      "requestHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)",
+        "Accept": "application/json"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
+      },
+      "extraction": {
+        "mode": "SEARCH_AND_RESOLVE",
+        "streamTypeHint": "MP4",
+        "qualityLabel": "Archive MP4",
+        "steps": [
+          {
+            "name": "search_identifier",
+            "mode": "JSON_FIELD",
+            "jsonPath": "response.docs[0].identifier",
+            "resultUrlPrefix": "https://archive.org/metadata/",
+            "isUrlFollowStep": true,
+            "optional": false
+          },
+          {
+            "name": "extract_mp4_files",
+            "mode": "JSON_ARRAY",
+            "streamsArrayPath": "files",
+            "streamUrlField": "name",
+            "streamNameField": "name",
+            "resultUrlPrefix": "https://archive.org/download/{prev_match}/",
+            "urlFilterPattern": "\\.mp4$",
+            "isUrlFollowStep": false,
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "search_resolve_html_template",
+      "name": "Otomatik Arama + HTML (Şablon)",
+      "enabled": false,
+      "priority": 2,
+      "supportedTypes": ["MOVIE", "TV"],
+      "timeoutMs": 9000,
+      "verifyStream": false,
+      "searchUrlTemplate": "https://search-site.example.com/search?q={query}",
+      "requestHeaders": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8"
+      },
+      "playbackHeaders": {
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Referer": "{origin}/"
+      },
+      "extraction": {
+        "mode": "SEARCH_AND_RESOLVE",
+        "streamTypeHint": "HLS",
+        "qualityLabel": "1080p",
+        "steps": [
+          {
+            "name": "follow_first_match",
+            "mode": "REGEX_HTML",
+            "pattern": "<a[^>]+href=[\"'](/watch/[^\"']+)[\"']",
+            "captureGroup": 1,
+            "isUrlFollowStep": true,
+            "optional": false
+          },
+          {
+            "name": "follow_iframe",
+            "mode": "REGEX_HTML",
+            "pattern": "<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']",
+            "captureGroup": 1,
+            "isUrlFollowStep": true,
+            "optional": true
+          },
+          {
+            "name": "extract_m3u8",
+            "mode": "REGEX_HTML",
+            "pattern": "(https?://[^\"'\\s<>]+\\.m3u8[^\"'\\s<>]*)",
+            "captureGroup": 1,
+            "extractAllMatches": true,
+            "isUrlFollowStep": false,
+            "optional": false
+          }
+        ]
+      }
+    },
+    {
+      "id": "stremio_addon_01",
+      "name": "Stremio Addon Şablon 1",
+      "enabled": false,
+      "priority": 3,
       "supportedTypes": ["MOVIE", "TV"],
       "timeoutMs": 8000,
       "verifyStream": false,
@@ -29,9 +122,9 @@
     },
     {
       "id": "stremio_addon_02",
-      "name": "Stremio Şablon 2 (4K/HDR)",
-      "enabled": true,
-      "priority": 2,
+      "name": "Stremio Addon Şablon 2",
+      "enabled": false,
+      "priority": 4,
       "supportedTypes": ["MOVIE", "TV"],
       "timeoutMs": 8000,
       "verifyStream": false,
@@ -51,55 +144,9 @@
       }
     },
     {
-      "id": "stremio_addon_03",
-      "name": "Stremio Şablon 3 (TR Altyazı)",
-      "enabled": true,
-      "priority": 3,
-      "supportedTypes": ["MOVIE", "TV"],
-      "timeoutMs": 8000,
-      "verifyStream": false,
-      "movieUrlTemplate": "https://addon-3.example.com/stream/movie/{imdb_id}.json",
-      "tvUrlTemplate": "https://addon-3.example.com/stream/series/{imdb_id}:{season}:{episode}.json",
-      "requestHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Accept": "application/json"
-      },
-      "playbackHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)"
-      },
-      "extraction": {
-        "mode": "STREMIO_ADDON",
-        "streamTypeHint": "AUTO",
-        "qualityLabel": "1080p"
-      }
-    },
-    {
-      "id": "stremio_addon_04",
-      "name": "Stremio Şablon 4 (Yedek)",
-      "enabled": true,
-      "priority": 4,
-      "supportedTypes": ["MOVIE", "TV"],
-      "timeoutMs": 9000,
-      "verifyStream": false,
-      "movieUrlTemplate": "https://addon-4.example.com/stream/movie/{imdb_id}.json",
-      "tvUrlTemplate": "https://addon-4.example.com/stream/series/{imdb_id}:{season}:{episode}.json",
-      "requestHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Accept": "application/json"
-      },
-      "playbackHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)"
-      },
-      "extraction": {
-        "mode": "STREMIO_ADDON",
-        "streamTypeHint": "AUTO",
-        "qualityLabel": "Otomatik"
-      }
-    },
-    {
       "id": "hls_regex_01",
-      "name": "HLS Embed Şablon 1 (Iframe)",
-      "enabled": true,
+      "name": "HLS Embed Şablon 1",
+      "enabled": false,
       "priority": 5,
       "supportedTypes": ["MOVIE", "TV"],
       "timeoutMs": 9000,
@@ -108,14 +155,11 @@
       "tvUrlTemplate": "https://embed-1.example.com/tv/{tmdb_id}/{season}/{episode}",
       "requestHeaders": {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "tr-TR,tr;q=0.9,en-US;q=0.8",
         "Referer": "https://embed-1.example.com/"
       },
       "playbackHeaders": {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Referer": "{origin}/",
-        "Origin": "{origin}"
+        "Referer": "{origin}/"
       },
       "extraction": {
         "mode": "REGEX_HTML",
@@ -128,8 +172,7 @@
             "pattern": "<iframe[^>]+src=[\"'](https?://[^\"']+)[\"']",
             "captureGroup": 1,
             "isUrlFollowStep": true,
-            "optional": true,
-            "extraHeaders": { "Referer": "{page_url}" }
+            "optional": true
           },
           {
             "name": "extract_m3u8",
@@ -150,9 +193,9 @@
       }
     },
     {
-      "id": "hls_regex_02",
-      "name": "HLS Embed Şablon 2 (Base64)",
-      "enabled": true,
+      "id": "hls_regex_base64",
+      "name": "HLS Base64 Şablon",
+      "enabled": false,
       "priority": 6,
       "supportedTypes": ["MOVIE", "TV"],
       "timeoutMs": 9000,
@@ -160,13 +203,11 @@
       "movieUrlTemplate": "https://embed-2.example.com/watch/{tmdb_id}",
       "tvUrlTemplate": "https://embed-2.example.com/watch/{tmdb_id}?s={season}&e={episode}",
       "requestHeaders": {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Referer": "https://embed-2.example.com/"
+        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
       },
       "playbackHeaders": {
         "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Referer": "{origin}/",
-        "Origin": "{origin}"
+        "Referer": "{origin}/"
       },
       "extraction": {
         "mode": "REGEX_HTML",
@@ -186,84 +227,10 @@
       }
     },
     {
-      "id": "hls_regex_03",
-      "name": "HLS Embed Şablon 3 (Player JS)",
-      "enabled": true,
-      "priority": 7,
-      "supportedTypes": ["MOVIE", "TV"],
-      "timeoutMs": 9000,
-      "verifyStream": false,
-      "movieUrlTemplate": "https://embed-3.example.com/v/{imdb_id}",
-      "tvUrlTemplate": "https://embed-3.example.com/v/{imdb_id}/{season}/{episode}",
-      "requestHeaders": {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Referer": "https://embed-3.example.com/"
-      },
-      "playbackHeaders": {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Referer": "{origin}/"
-      },
-      "extraction": {
-        "mode": "REGEX_HTML",
-        "streamTypeHint": "HLS",
-        "qualityLabel": "720p/1080p",
-        "steps": [
-          {
-            "name": "extract_jw_file",
-            "mode": "REGEX_HTML",
-            "pattern": "sources\\s*:\\s*\\[\\s*\\{\\s*[\"']?file[\"']?\\s*:\\s*[\"'](https?://[^\"']+)[\"']",
-            "captureGroup": 1,
-            "isUrlFollowStep": false,
-            "optional": false
-          }
-        ],
-        "subtitleRule": {
-          "pattern": "tracks\\s*:\\s*\\[\\s*\\{[^}]*[\"']file[\"']\\s*:\\s*[\"'](https?://[^\"']+\\.(?:vtt|srt))[\"']",
-          "urlGroup": 1,
-          "defaultLanguage": "tr",
-          "defaultLabel": "Türkçe"
-        }
-      }
-    },
-    {
-      "id": "mp4_regex_04",
-      "name": "MP4 Embed Şablon 4 (Arama/Sayfa)",
-      "enabled": true,
-      "priority": 8,
-      "supportedTypes": ["MOVIE", "TV"],
-      "timeoutMs": 9000,
-      "verifyStream": false,
-      "movieUrlTemplate": "https://embed-4.example.com/film/{imdb_id}",
-      "tvUrlTemplate": "https://embed-4.example.com/dizi/{tmdb_id}-s{season_padded}e{episode_padded}",
-      "requestHeaders": {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
-      },
-      "playbackHeaders": {
-        "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-        "Referer": "{origin}/"
-      },
-      "extraction": {
-        "mode": "REGEX_HTML",
-        "streamTypeHint": "MP4",
-        "qualityLabel": "1080p",
-        "steps": [
-          {
-            "name": "extract_mp4",
-            "mode": "REGEX_HTML",
-            "pattern": "(https?://[^\"'\\s<>]+\\.mp4[^\"'\\s<>]*)",
-            "captureGroup": 1,
-            "extractAllMatches": true,
-            "isUrlFollowStep": false,
-            "optional": false
-          }
-        ]
-      }
-    },
-    {
       "id": "json_api_01",
-      "name": "JSON API Şablon 1 (Tekil)",
-      "enabled": true,
-      "priority": 9,
+      "name": "JSON API Şablon",
+      "enabled": false,
+      "priority": 7,
       "supportedTypes": ["MOVIE", "TV"],
       "timeoutMs": 7000,
       "verifyStream": false,
@@ -289,21 +256,14 @@
             "isUrlFollowStep": false,
             "optional": false
           }
-        ],
-        "subtitleRule": {
-          "jsonPath": "data.subtitles[0].file",
-          "languageJsonPath": "data.subtitles[0].lang",
-          "labelJsonPath": "data.subtitles[0].label",
-          "defaultLanguage": "tr",
-          "defaultLabel": "Türkçe"
-        }
+        ]
       }
     },
     {
       "id": "json_array_02",
-      "name": "JSON Liste Şablon 2 (Çoklu Sunucu)",
-      "enabled": true,
-      "priority": 10,
+      "name": "JSON Liste Şablon",
+      "enabled": false,
+      "priority": 8,
       "supportedTypes": ["MOVIE", "TV"],
       "timeoutMs": 7000,
       "verifyStream": false,
@@ -333,100 +293,27 @@
       }
     },
     {
-      "id": "json_api_03",
-      "name": "JSON API Şablon 3 (İki Adımlı)",
-      "enabled": true,
-      "priority": 11,
-      "supportedTypes": ["MOVIE", "TV"],
-      "timeoutMs": 8000,
-      "verifyStream": false,
-      "movieUrlTemplate": "https://api-3.example.com/resolve/movie/{imdb_id}",
-      "tvUrlTemplate": "https://api-3.example.com/resolve/tv/{imdb_id}/{season}/{episode}",
-      "requestHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Accept": "application/json"
-      },
-      "playbackHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Referer": "{origin}/"
-      },
-      "extraction": {
-        "mode": "JSON_FIELD",
-        "streamTypeHint": "HLS",
-        "qualityLabel": "1080p",
-        "steps": [
-          {
-            "name": "follow_signed_endpoint",
-            "mode": "JSON_FIELD",
-            "jsonPath": "nextUrl",
-            "isUrlFollowStep": true,
-            "optional": false
-          },
-          {
-            "name": "read_hls_url",
-            "mode": "JSON_FIELD",
-            "jsonPath": "stream.url",
-            "isUrlFollowStep": false,
-            "optional": false
-          }
-        ]
-      }
-    },
-    {
-      "id": "json_array_04",
-      "name": "JSON Liste Şablon 4 (Katalog API)",
-      "enabled": true,
-      "priority": 12,
-      "supportedTypes": ["MOVIE", "TV"],
-      "timeoutMs": 8000,
-      "verifyStream": false,
-      "movieUrlTemplate": "https://api-4.example.com/catalog/movie?q={title}&imdb={imdb_id}",
-      "tvUrlTemplate": "https://api-4.example.com/catalog/tv?q={title}&s={season_padded}&e={episode_padded}",
-      "requestHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Accept": "application/json"
-      },
-      "playbackHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)"
-      },
-      "extraction": {
-        "mode": "JSON_ARRAY",
-        "streamTypeHint": "AUTO",
-        "qualityLabel": "Otomatik",
-        "steps": [
-          {
-            "name": "read_items_array",
-            "mode": "JSON_ARRAY",
-            "streamsArrayPath": "items",
-            "streamUrlField": "link",
-            "streamNameField": "title",
-            "optional": false
-          }
-        ]
-      }
-    },
-    {
       "id": "post_token_01",
-      "name": "POST Token API Şablon 1 (Film)",
-      "enabled": true,
-      "priority": 13,
-      "supportedTypes": ["MOVIE"],
+      "name": "POST Token API Şablon",
+      "enabled": false,
+      "priority": 9,
+      "supportedTypes": ["MOVIE", "TV"],
       "timeoutMs": 8000,
       "verifyStream": false,
-      "movieUrlTemplate": "https://token-api-1.example.com/api/playback",
+      "movieUrlTemplate": "https://token-api.example.com/api/playback",
+      "tvUrlTemplate": "https://token-api.example.com/api/playback",
       "requestHeaders": {
         "User-Agent": "Paradoxia/2.0 (Android TV)",
         "Content-Type": "application/json",
         "Accept": "application/json"
       },
       "playbackHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Referer": "https://token-api-1.example.com/"
+        "User-Agent": "Paradoxia/2.0 (Android TV)"
       },
       "extraction": {
         "mode": "JSON_FIELD",
         "method": "POST",
-        "postBodyTemplate": "{\"type\":\"movie\",\"tmdbId\":{tmdb_id},\"imdbId\":\"{imdb_id}\"}",
+        "postBodyTemplate": "{\"tmdbId\":{tmdb_id},\"imdbId\":\"{imdb_id}\",\"season\":{season},\"episode\":{episode}}",
         "streamTypeHint": "HLS",
         "qualityLabel": "1080p",
         "steps": [
@@ -440,44 +327,10 @@
       }
     },
     {
-      "id": "post_token_02",
-      "name": "POST Token API Şablon 2 (Dizi)",
-      "enabled": true,
-      "priority": 14,
-      "supportedTypes": ["TV"],
-      "timeoutMs": 8000,
-      "verifyStream": false,
-      "tvUrlTemplate": "https://token-api-2.example.com/api/playback",
-      "requestHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Content-Type": "application/json",
-        "Accept": "application/json"
-      },
-      "playbackHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Referer": "https://token-api-2.example.com/"
-      },
-      "extraction": {
-        "mode": "JSON_FIELD",
-        "method": "POST",
-        "postBodyTemplate": "{\"type\":\"tv\",\"tmdbId\":{tmdb_id},\"season\":{season},\"episode\":{episode}}",
-        "streamTypeHint": "HLS",
-        "qualityLabel": "1080p",
-        "steps": [
-          {
-            "name": "read_playback_url",
-            "mode": "JSON_FIELD",
-            "jsonPath": "data.url",
-            "optional": false
-          }
-        ]
-      }
-    },
-    {
       "id": "personal_lan_mp4",
       "name": "Kişisel Medya Sunucusu (MP4)",
-      "enabled": true,
-      "priority": 15,
+      "enabled": false,
+      "priority": 10,
       "supportedTypes": ["MOVIE", "TV"],
       "timeoutMs": 5000,
       "verifyStream": true,
@@ -494,30 +347,6 @@
         "mode": "DIRECT_URL",
         "streamTypeHint": "MP4",
         "qualityLabel": "Direct",
-        "steps": []
-      }
-    },
-    {
-      "id": "personal_lan_hls",
-      "name": "Kişisel Medya Sunucusu (HLS)",
-      "enabled": true,
-      "priority": 16,
-      "supportedTypes": ["MOVIE", "TV"],
-      "timeoutMs": 5000,
-      "verifyStream": true,
-      "movieUrlTemplate": "https://hls-nas.example.com/media/movie/{imdb_id}/master.m3u8",
-      "tvUrlTemplate": "https://hls-nas.example.com/media/tv/{tmdb_id}/S{season_padded}E{episode_padded}/master.m3u8",
-      "requestHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)"
-      },
-      "playbackHeaders": {
-        "User-Agent": "Paradoxia/2.0 (Android TV)",
-        "Authorization": "Bearer REPLACE_WITH_OPTIONAL_TOKEN"
-      },
-      "extraction": {
-        "mode": "DIRECT_URL",
-        "streamTypeHint": "HLS",
-        "qualityLabel": "Direct HLS",
         "steps": []
       }
     }
